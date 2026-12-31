@@ -2,8 +2,6 @@
 
 Khymics is a native IL2CPP decompiler written in Rust. It reads IL2CPP binaries and `global-metadata.dat`, recovers methods and types, and emits compilable C# projects. It supports ARM64 (AArch64), ARM32 (AArch32), and x64 (System V and Windows x64) targets.
 
-This repository is a Rust port of the `Khymics-new` C# decompiler.
-
 ## Workspace
 
 | Crate | Responsibility |
