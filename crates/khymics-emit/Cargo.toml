@@ -1,0 +1,16 @@
+[package]
+name = "khymics-emit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tree-sitter.workspace = true
+tree-sitter-c-sharp.workspace = true
+khymics-core.workspace = true
+khymics-frontend.workspace = true
+khymics-passes.workspace = true
+khymics-cst.workspace = true
+indexmap.workspace = true
+smallvec.workspace = true
+sha2.workspace = true

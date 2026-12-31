@@ -1,0 +1,288 @@
+[
+  {
+    "cs": "Khymics/Khymics.Decompiler/Evidence/Evidence.cs",
+    "rs": "crates/khymics-core/src/evidence.rs",
+    "lines": 222,
+    "skipped": [],
+    "risks": [
+      "EvidenceSet dedup+sort is reimplemented as sort-then-dedup; the result is identical because the sort key covers every field.",
+      "EvidenceRef::instruction panics on address/size overflow, mirroring C#'s checked throw.",
+      "String ordering compares UTF-16 code units (C# StringComparer.Ordinal), not Rust str byte order."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/SymbolKeys.cs",
+    "rs": "crates/khymics-core/src/model/symbol_keys.rs",
+    "lines": 555,
+    "skipped": [],
+    "risks": [
+      "StripArity approximates C# char.IsDigit (Unicode Nd) with char::is_numeric (Nd+Nl+No); WrittenArity uses ASCII digits exactly as C#.",
+      "SameAssemblyOrCoreLib takes &str, so the C# null-vs-empty distinction collapses to empty.",
+      "FieldKey equality is intentionally non-transitive; Rust still implements Eq because HashMap requires it.",
+      "The nested DeclaringAndNameEqualityComparer is exposed as a small public comparer value.",
+      "TypeKey::new is the 3-arg constructor; the 4-arg form is with_generic_arguments (Rust has no optional arguments)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/CanonicalSymbolTable.cs",
+    "rs": "crates/khymics-core/src/model/canonical_symbol_table.rs",
+    "lines": 291,
+    "skipped": [],
+    "risks": [
+      "ConcurrentDictionary is replaced by six RwLock<IndexMap<...>> plus AtomicU64 counters.",
+      "A racing thread can observe an interned id before its id-to-key entry is written, matching the C# GetOrAdd ordering.",
+      "Counters are AtomicU64 cast to i32 (C# int); overflow behavior is not identical at 2^31.",
+      "MethodCanonicalKey hashes only the argument count (per C#), while equality compares argument contents."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/Diagnostics.cs",
+    "rs": "crates/khymics-core/src/model/diagnostics.rs",
+    "lines": 124,
+    "skipped": [],
+    "risks": [
+      "RollBackTo/Count use usize; the C# negative-count guard is unnecessary.",
+      "Items returns an owned Vec snapshot rather than a read-only array view."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/SafeNumerics.cs",
+    "rs": "crates/khymics-core/src/model/safe_numerics.rs",
+    "lines": 139,
+    "skipped": [
+      "object? runtime dispatch replaced by the SafeNumericValue trait",
+      "out-parameter bool returns replaced by Option"
+    ],
+    "risks": [
+      "A new public trait SafeNumericValue is required because Rust has no boxed primitives.",
+      "Exact per-primitive semantics (including nint/nuint only in the bit-preserving paths) are preserved."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/ScopedGenericParameter.cs",
+    "rs": "crates/khymics-core/src/model/scoped_generic_parameter.rs",
+    "lines": 174,
+    "skipped": [],
+    "risks": [
+      "C# generated record equality compares the ImmutableArray<TypeKey> field by backing-array reference; Rust derives content equality per the requested value semantics.",
+      "GenericParameterConstraintFlags enum becomes a u16 newtype with associated consts and bit operators."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/TargetAbi.cs",
+    "rs": "crates/khymics-core/src/model/target_abi.rs",
+    "lines": 56,
+    "skipped": [],
+    "risks": [
+      "Static Aapcs64/Aapcs32 properties become aapcs64()/aapcs32() functions because String is not const-constructible."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/WellKnownBclMembers.cs",
+    "rs": "crates/khymics-core/src/model/well_known_bcl_members.rs",
+    "lines": 237,
+    "skipped": [],
+    "risks": [
+      "The PropertyName overload pair is split into property_name(FieldKey) and property_name_of(TypeKey, Option<&str>).",
+      "ToLowerInvariant is approximated by Rust to_lowercase (Unicode lowercase)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/DecompilerCancellation.cs",
+    "rs": "crates/khymics-core/src/model/decompiler_cancellation.rs",
+    "lines": 138,
+    "skipped": [
+      "AsyncLocal<T> ambient state and IDisposable scope"
+    ],
+    "risks": [
+      "ThrowIfCancellationRequested returns Result<(), CancellationError> instead of throwing.",
+      "DecompilerCancellation is an instance owning an RwLock<CancellationToken>; CancellationScope restores the previous token on drop. No thread-local state."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/TypeConstraints.cs",
+    "rs": "crates/khymics-core/src/ir/type_constraints.rs",
+    "lines": 356,
+    "skipped": [],
+    "risks": [
+      "C# nested sealed records are flattened into one enum; each variant keeps its own evidence field, so construction sites stay equivalent.",
+      "FunctionPointer hand-written Equals/GetHashCode is mirrored (content equality over parameter types; hash covers only their count).",
+      "Other record variants use content equality for Arc<[T]> where C# ImmutableArray fields compare by backing-array reference."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticIr.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_ir.rs",
+    "lines": 724,
+    "skipped": [
+      "SemanticExpression.Lambda.StructuredBody (Structuring.StructuredStatement.Block)",
+      "SemanticExpression.RuntimeIntrinsic.Operation (Semantics.RuntimeOperation)"
+    ],
+    "risks": [
+      "Recursive children are Arc<SemanticExpression>; Lambda.Graph is Arc<SemanticMethod> compared by pointer to match C# class reference equality.",
+      "ConstValue replaces object? with a closed enum plus an Other(String) escape hatch.",
+      "f32/f64 equality mirrors float/double.Equals (NaN == NaN); hashing normalizes NaN and signed zero.",
+      "Arc<[T]> arrays compare by content where C# ImmutableArray record fields compare by backing-array reference.",
+      "SemanticStatementKind has 9 variants in the C# source (the task brief said 10)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticLocalTable.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_local_table.rs",
+    "lines": 192,
+    "skipped": [],
+    "risks": [
+      "SyncFromBlocks clones lambda-body statements before recursing to satisfy the borrow checker; extra allocation only.",
+      "RuntimeHelpers.EnsureSufficientExecutionStack has no Rust equivalent and is omitted."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/MachineIr.cs",
+    "rs": "crates/khymics-core/src/ir/machine_ir.rs",
+    "lines": 274,
+    "skipped": [],
+    "risks": [
+      "ImmutableDictionary attributes become IndexMap<Arc<str>, Arc<str>>.",
+      "Id newtypes are over i32 exactly as declared.",
+      "AddBlock/AddValue panic on duplicate ids, mirroring the C# dictionary throw."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SsaIr.cs",
+    "rs": "crates/khymics-core/src/ir/ssa_ir.rs",
+    "lines": 92,
+    "skipped": [
+      "SsaMethod.PartitionedMemory (Analysis.BytePartitionedMemorySsa)"
+    ],
+    "risks": [
+      "PartitionedMemory lives in the Analysis layer and is attached by the pipeline stage; omitted here.",
+      "Attributes is Option<IndexMap<Arc<str>, Arc<str>>>."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticExpressionWalk.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_expression_walk.rs",
+    "lines": 159,
+    "skipped": [],
+    "risks": [
+      "Iterator methods return Vec<Arc<SemanticExpression>> snapshots instead of lazy IEnumerable."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticExpressionRewrite.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_expression_rewrite.rs",
+    "lines": 380,
+    "skipped": [
+      "Lambda.StructuredBody rewriting (Structuring.StructuredExpressionMap)"
+    ],
+    "risks": [
+      "StructuredBody is not present on the Rust Lambda node, so that branch is omitted.",
+      "RuntimeHelpers.EnsureSufficientExecutionStack is omitted.",
+      "Change detection uses Arc::ptr_eq, matching C# ReferenceEquals."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticExpressionMap.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_expression_map.rs",
+    "lines": 507,
+    "skipped": [
+      "Structuring.StructuredExpressionMap for Lambda.StructuredBody"
+    ],
+    "risks": [
+      "StructuredBody is not present on the Rust Lambda node.",
+      "Statement identity is approximated by structural equality because Rust statements are values.",
+      "The static serial counter is AtomicU32 with wrapping increment, matching uint Interlocked.Increment."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticConversions.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_conversions.rs",
+    "lines": 106,
+    "skipped": [],
+    "risks": [
+      "C# overloads are split into same_target / same_target_with_op and target_text / target_text_with_op.",
+      "Enum spelling in TargetText uses C# ToString-style names (Ref/Out/In, Stack/ObjectField/...)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticInvariantVerifier.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_invariant_verifier.rs",
+    "lines": 246,
+    "skipped": [],
+    "risks": [
+      "Report holds Vec instead of ImmutableArray; IsValid/HasWarnings become methods."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticAbi.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_abi.rs",
+    "lines": 177,
+    "skipped": [],
+    "risks": [
+      "out parameters become Option returns.",
+      "TryUInt64 reads the closed ConstValue enum rather than boxed primitives."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SemanticIntrinsicKind.cs",
+    "rs": "crates/khymics-core/src/ir/semantic_intrinsic_kind.rs",
+    "lines": 185,
+    "skipped": [],
+    "risks": [
+      "string.IsNullOrEmpty is name.is_empty(); prefix matching is otherwise unchanged."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/InlinedAccessorKind.cs",
+    "rs": "crates/khymics-core/src/ir/inlined_accessor_kind.rs",
+    "lines": 13,
+    "skipped": [],
+    "risks": []
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/ManagedArrayType.cs",
+    "rs": "crates/khymics-core/src/ir/managed_array_type.rs",
+    "lines": 252,
+    "skipped": [],
+    "risks": [
+      "TryCreate/TryElement out parameters become Option; the false case's Unknown(evidence) element is not returned.",
+      "The metadata value-type query is Option<&dyn Fn(&TypeKey) -> Option<bool>>."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/TypeofName.cs",
+    "rs": "crates/khymics-core/src/ir/typeof_name.rs",
+    "lines": 112,
+    "skipped": [],
+    "risks": [
+      "TrySplit out parameters become Option<(String, Vec<String>)>."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/SyntheticNoreturn.cs",
+    "rs": "crates/khymics-core/src/ir/synthetic_noreturn.rs",
+    "lines": 27,
+    "skipped": [],
+    "risks": []
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Ir/PhiWeb.cs",
+    "rs": "crates/khymics-core/src/ir/phi_web.rs",
+    "lines": 177,
+    "skipped": [],
+    "risks": [
+      "TryAgree/Sources out parameters become Option returns; Sources returns None where C# returns a default ImmutableArray.",
+      "PhiWebStep.Value is Option<T> because Rust has no default(T)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Model/ManagedTypeParser.cs",
+    "rs": "crates/khymics-core/src/model/managed_type_parser.rs",
+    "lines": 144,
+    "skipped": [],
+    "risks": [
+      "IsNullOrWhiteSpace/Trim are approximated by Rust Unicode whitespace handling.",
+      "Optional evidence and assembly arguments are split into separate functions."
+    ]
+  }
+]

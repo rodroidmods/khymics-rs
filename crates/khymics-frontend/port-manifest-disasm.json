@@ -1,0 +1,232 @@
+[
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64LiftSemantics.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lift_semantics.rs",
+    "lines": 1555,
+    "skipped": [],
+    "risks": [
+      "Arm64ControlFlowEdge / Arm64ControlFlowEdgeKind are declared in this module because Arm64ControlFlowGraph.cs has not been ported yet; the future lifter must import them from here.",
+      "CreateFloatMove/AnnotateFloatSourceWidth use a hand-written f32->f16 rounding routine (std has no stable f16); double->half goes through f32, which can differ from .NET's direct double->Half on adversarial inputs.",
+      "C# ImmutableDictionary attributes are unordered; Rust IndexMap preserves insertion order, so attribute order can differ though contents match.",
+      "Every match arm, fallback and Chinese diagnostic string is reproduced verbatim; no instruction family was merged or dropped."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64LiftSemantics.Helpers.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lift_semantics.rs",
+    "lines": 760,
+    "skipped": [],
+    "risks": [
+      "double.TryParse(NumberStyles.Float) is replaced by Rust f64::parse; accepted spellings differ slightly for exotic forms (inf/NaN/whitespace).",
+      "HalfToUInt16Bits is emulated via f32_to_f16_bits (see main file risk)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64LiftSemantics.MemoryFlow.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lift_semantics.rs",
+    "lines": 378,
+    "skipped": [],
+    "risks": [
+      "Lazy LINQ operand sequences are materialised into Vec<Operand> before ReadOperands; evaluation order is unchanged.",
+      "MemoryAccessSize keeps C# checked(elementSize*2) as a plain i32 multiply (no observable overflow for real instruction widths)."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64LiftSemantics.ControlFlow.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lift_semantics.rs",
+    "lines": 365,
+    "skipped": [],
+    "risks": [
+      "IsEmptyRetCallee catches InvalidDataException in C#; the Rust read_instruction closure returns Option<u32> and cannot throw, so that catch branch is unreachable by construction.",
+      "classify_empty_ret / read_instruction are invoked through &dyn Fn to mirror the nullable delegates."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64LiftSemantics.MoveWide.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lift_semantics.rs",
+    "lines": 87,
+    "skipped": [],
+    "risks": [
+      "int.TryParse for the shift immediate is replaced by Rust i32::from_str_radix / parse; both trim-free, matching the decoded operand text."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64ControlFlowGraph.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_control_flow_graph.rs",
+    "lines": 71,
+    "skipped": [],
+    "risks": [
+      "Arm64ControlFlowEdge / Arm64ControlFlowEdgeKind are re-exported from arm64_lift_semantics.rs (where they were declared before this port); this module does not redeclare them.",
+      "ControlFlowGraphOptions holds its collaborators as Arc<dyn ...>. IOutlinedThunkResolver and ICallCloneResolver are declared in this file because OutlinedThunkResolver.cs / CallCloneResolver.cs are not ported yet; their ports must import the traits from here instead of redeclaring them.",
+      "C# ImmutableHashSet<ulong> NoReturnTargets becomes std HashSet<u64>; its iteration order is never observed."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/ControlFlowGraphBuilder.cs",
+    "rs": "crates/khymics-frontend/src/disasm/control_flow_graph_builder.rs",
+    "lines": 641,
+    "skipped": [],
+    "risks": [
+      "C# ordered.ToDictionary throws on duplicate instruction addresses; the Rust HashMap silently keeps the last entry, so malformed input no longer faults.",
+      "DecodedInstruction.NextAddress uses saturating addition instead of checked overflow (C# would throw); only differs for addresses/sizes near u64::MAX.",
+      "The LSDA site End (checked in C#) is taken from LsdaCallSite::end(); on overflow the End block-start is skipped instead of throwing.",
+      "Build over the instruction list uses a stable sort_by_key for OrderBy, matching LINQ OrderBy stability."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/ControlFlowGraphBuilder.Edges.cs",
+    "rs": "crates/khymics-frontend/src/disasm/control_flow_graph_builder.rs",
+    "lines": 345,
+    "skipped": [],
+    "risks": [
+      "Exception edges carry exception_site (the field added to Arm64ControlFlowEdge in arm64_lift_semantics.rs); site selection uses a BTreeMap so landing pads are visited in ascending address order like SortedDictionary.",
+      "is_tail_call / is_no_return take Option<&dyn IMethodBoundaryProvider>; a missing provider reproduces the C# null checks.",
+      "BranchesThroughFunctionPointer only inspects the current block, as in C#; cross-block definitions stay unknown."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64JumpTableResolver.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_jump_table_resolver.rs",
+    "lines": 1431,
+    "skipped": [],
+    "risks": [
+      "InstructionSubstitutions.IsIslandAddress is not ported yet; a private is_island_address (address >= 1<<44) lives in this file and should be replaced by the real helper when InstructionSubstitution.cs lands.",
+      "ImageJumpTableResolver owns the ElfImage through Arc because Rust cannot hold the C# borrowed reference; callers must share one Arc<ElfImage>.",
+      "Lazy LINQ sequences (Texts, cases, predecessors) are materialised into Vec; evaluation order and short-circuit behaviour are preserved.",
+      "C# Int128 arithmetic is emulated with i128; the case-target range checks are identical.",
+      "read_entry guards array bounds and returns 0 instead of throwing, but the slice length always equals count*width when read_bytes succeeds."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/ExceptionRegionProvider.cs",
+    "rs": "crates/khymics-frontend/src/disasm/exception_region_provider.rs",
+    "lines": 169,
+    "skipped": [],
+    "risks": [
+      "The provider stores Arc<ElfImage> (C# holds a reference); an EhFrameReader::Parse failure yields an empty FDE map instead of throwing.",
+      "C# uses one Lock for both caches; Rust uses one Mutex per cache. They never nest under a single lock, so no observable difference.",
+      "ImmutableArray.Sort in Coalesce is unstable; Rust sort_by_key is stable, so equal Start values may be ordered differently (merged range contents are unaffected for well-formed LDSAs).",
+      "LsdaCallSite.End overflow is a Result; Coalesce treats overflow as a non-merge point instead of throwing."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/InstructionSubstitution.cs",
+    "rs": "crates/khymics-frontend/src/disasm/instruction_substitution.rs",
+    "lines": 1401,
+    "skipped": [],
+    "risks": [
+      "Depends on NativeFlow / ImageNativeBodyResolver (native_body_resolver.rs, owned by another port) and Arm64InstructionClassifier; InlinedBody.Body is modelled as Option<Vec<DecodedInstruction>> where None is C# default and Some(empty) is a body that is only ret.",
+      "C# ImmutableArray.IsDefault has no Rust analogue for BlockCopy/BlockClear.ReturnPieces and PromotedAccess.Registers; the return pieces are Option<Vec<..>> and the IsDefault guards are dropped, but the length checks remain.",
+      "Math.Abs(long.MinValue) is pre-guarded and checked(Address+Size) is a checked add that returns None; malformed input yields no replacement instead of throwing.",
+      "s_traced (IL2CPP_TRACE_SPECIALIZE) is re-read on each failure instead of being cached at type initialization.",
+      "Every substitution case, fallback, synthetic instruction text and the Chinese [specialize] diagnostic string is reproduced verbatim; no case was merged or dropped."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/DecidedBranches.cs",
+    "rs": "crates/khymics-frontend/src/disasm/decided_branches.rs",
+    "lines": 127,
+    "skipped": [],
+    "risks": [
+      "ulong.TryParse(NumberStyles.None) is reproduced by a digit-only checked parser; sign, whitespace and overflow are rejected.",
+      "Arm64ControlFlowGraph / Arm64BasicBlock come from arm64_control_flow_graph.rs and Arm64ControlFlowEdge(Kind) from arm64_lift_semantics.rs; this file only reads id, instructions, successors, kind and target.",
+      "C# ToDictionary throws on duplicate block ids; the Rust HashMap keeps the last, which cannot happen for a well-formed graph."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Binary/Il2CppDefaultsLocator.cs",
+    "rs": "crates/khymics-frontend/src/binary/il2cpp_defaults_locator.rs",
+    "lines": 93,
+    "skipped": [],
+    "risks": [
+      "C# catches only InvalidDataException around the decode; the Rust port treats any read/decode failure as a null result (no exceptions).",
+      "checked(Address+Size) is a checked add that returns None instead of throwing on a malformed instruction size.",
+      "Uses the existing IInstructionDecoder trait and ElfImage::try_get_relocation_target; no new trait or decoder."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Binary/FirstArgumentReturn.cs",
+    "rs": "crates/khymics-frontend/src/binary/first_argument_return.rs",
+    "lines": 505,
+    "skipped": [],
+    "risks": [
+      "ForImage returns Result because EhFrameReader::parse is fallible in the Rust port; the C# factory does not return a Result.",
+      "AsyncLocal recursion set becomes a thread_local RefCell<HashSet<u64>>; caches use Mutex instead of ConcurrentDictionary, and the boxed decode/function closures make the type neither Send nor Sync.",
+      "C# ImmutableHashSet<long> slots become BTreeSet<i64>; meet/contains/intersection semantics are unchanged and the set iteration order is not observable.",
+      "Decode and NextAddress failures are None rather than exceptions; stack arithmetic uses wrapping ops to match C# unchecked."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/Arm64Lifter.cs",
+    "rs": "crates/khymics-frontend/src/disasm/arm64_lifter.rs",
+    "lines": 228,
+    "skipped": [],
+    "risks": [
+      "The two C# Lift overloads become lift() (instruction slice) and lift_decoded() (InstructionDecodeResult); the decode-result overload maps decoder diagnostics onto DiagnosticSeverity and forwards the address verbatim.",
+      "Arm64LiftContext owns the MachineMethod, so the lifter mutates context.method and returns context.into_method(); C# holds a reference to the same object.",
+      "ControlFlowGraphBuilder is stateless and held as a default-constructed field; build() takes Option<u64> entry and Option<&ControlFlowGraphOptions> per the ported builder.",
+      "Operations() is 1 + prelude.len() as i32 and DecodedInstructionCount stays i32; every edge-kind mapping and the ARM64LIFT001/002/003 Chinese strings are reproduced verbatim."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/TailUnmerging.cs",
+    "rs": "crates/khymics-frontend/src/disasm/tail_unmerging.rs",
+    "lines": 222,
+    "skipped": [],
+    "risks": [
+      "C# immutable records with `with` become struct clones; Arm64BasicBlock/Arm64ControlFlowGraph/ResolvedJumpTable are Clone in their ported modules.",
+      "ToDictionary/HashSet become std HashMap/HashSet; iteration order is only used for membership, and the final block list follows the preserved `order` vector.",
+      "CopyTable clones SparseLabel; a block lookup that C# would KeyNotFound on returns None instead of panicking.",
+      "Ordinal arithmetic mirrors the C# long cast via i64; MaximumOrdinal (0x7FFE) and the 2^48 shift are unchanged."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/NativeBodyResolver.cs",
+    "rs": "crates/khymics-frontend/src/disasm/native_body_resolver.rs",
+    "lines": 819,
+    "skipped": [],
+    "risks": [
+      "The body/flow caches share one Mutex; body_of returns Option<Vec> to distinguish C# ImmutableArray.Default (None) from an empty body (Some(vec![])).",
+      "Traced (IL2CPP_TRACE_NATIVEBODY) is read once via OnceLock; stderr formatting mirrors the C# string interpolation.",
+      "Registers returns Vec<Register> instead of an iterator; the Uses read/write tables and every rejection path are reproduced case by case.",
+      "ImmutableArray builder/indexing become Vec/slices; checked arithmetic uses saturating/wrapping to avoid panics on malformed input.",
+      "MaximumFlowSpan (0x1000), RETURN_TARGET (0xFFFF_FFFF_FFFF_FF00) and all Chinese diagnostic strings are verbatim."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/CallCloneResolver.cs",
+    "rs": "crates/khymics-frontend/src/disasm/call_clone_resolver.rs",
+    "lines": 445,
+    "skipped": [],
+    "risks": [
+      "The clone cache and the lazily parsed .eh_frame function map share one Mutex<State>; functions are parsed once via EhFrameReader::parse (Result flattened to default on error).",
+      "C# catches only InvalidDataException; the Rust port treats any read error as an empty clone (no exceptions).",
+      "Rebased uses wrapping_sub/wrapping_abs for Math.Abs(offset-frame) to avoid overflow panics; all frame-relocation cases and rejection conditions are preserved.",
+      "ICallCloneResolver is declared in arm64_control_flow_graph.rs (C# declares it here); this file only implements it."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/OutlinedThunkResolver.cs",
+    "rs": "crates/khymics-frontend/src/disasm/outlined_thunk_resolver.rs",
+    "lines": 143,
+    "skipped": [],
+    "risks": [
+      "IOutlinedThunkResolver is declared in arm64_control_flow_graph.rs (C# declares it here); this file only implements it.",
+      "Cache is Mutex<HashMap<(u64,u64), Vec<DecodedInstruction>>>; an empty Vec caches the 'not resolvable' outcome as C# does with ImmutableArray.Empty.",
+      "Linker veneer (adrp/add/br x16|x17) reconstruction and the branch-back-into-method check are reproduced verbatim."
+    ]
+  },
+  {
+    "cs": "Khymics/Khymics.Decompiler/Disassembly/NoReturnAnalysis.cs",
+    "rs": "crates/khymics-frontend/src/disasm/no_return_analysis.rs",
+    "lines": 372,
+    "skipped": [],
+    "risks": [
+      "NoReturnAnalysisResult.functions is an IndexMap to preserve insertion order (ImmutableDictionary is unordered); analyzed/skipped counts stay i32.",
+      "abi_no_return_imports takes Option<&[u64]> so seed order stays caller-defined; from_eh_frame collects seeds from the import stub map in iteration order.",
+      "RawArm64Decoder::classify_control_flow / RawControlFlow are pub(crate); the per-word scan builds no DecodedInstruction, matching C#.",
+      "EhFrameReader::parse is fallible, so a parse failure is treated as no FDEs; checked(start+size) uses saturating_add and ReadBytes errors return (None, deps).",
+      "Every LSDA landing-pad/tail-branch decision, the brk/udf trap words and the zero-word conservative path are preserved."
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+[package]
+name = "khymics-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+indexmap.workspace = true
+rustc-hash.workspace = true
+thiserror.workspace = true
+smallvec.workspace = true
+fixedbitset.workspace = true

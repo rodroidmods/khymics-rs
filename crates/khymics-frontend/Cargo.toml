@@ -1,0 +1,18 @@
+[package]
+name = "khymics-frontend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+exarmo-aarch64.workspace = true
+exarmo-aarch32.workspace = true
+iced-x86.workspace = true
+khymics-core.workspace = true
+indexmap.workspace = true
+rustc-hash.workspace = true
+serde.workspace = true
+sha2.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

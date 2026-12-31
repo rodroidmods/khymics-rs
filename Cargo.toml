@@ -1,0 +1,99 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/khymics-core",
+    "crates/khymics-frontend",
+    "crates/khymics-passes",
+    "crates/khymics-cst",
+    "crates/khymics-emit",
+    "crates/khymics-pipeline",
+    "crates/khymics-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+khymics-core = { path = "crates/khymics-core" }
+khymics-frontend = { path = "crates/khymics-frontend" }
+khymics-passes = { path = "crates/khymics-passes" }
+khymics-cst = { path = "crates/khymics-cst" }
+khymics-emit = { path = "crates/khymics-emit" }
+khymics-pipeline = { path = "crates/khymics-pipeline" }
+
+indexmap = { version = "2", features = ["serde"] }
+rustc-hash = "2"
+clap = { version = "4", features = ["derive"] }
+exarmo-aarch64 = "0.4.0"
+exarmo-aarch32 = "0.4.0"
+iced-x86 = { version = "1", default-features = false, features = ["std", "decoder", "intel", "masm", "instr_info", "op_code_info"] }
+tree-sitter = "0.24"
+tree-sitter-c-sharp = "0.24"
+sha2 = "0.10"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+rmp-serde = "1"
+mimalloc = { version = "3.7.3", default-features = false }
+smallvec = { version = "1", features = ["union", "const_generics"] }
+fixedbitset = "0.5"
+bumpalo = { version = "3", features = ["collections"] }
+cranelift-entity = "0.120"
+
+# Debug builds get run interactively (CLI on a real image), and unoptimized
+# IR-heavy code is an order of magnitude slower. opt-level = 1 with
+# line-table-only debug info keeps compile/link time roughly flat while making
+# the debug binary usable.
+[profile.dev]
+opt-level = 1
+debug = 1
+incremental = true
+# The port mirrors C#'s unchecked integer arithmetic (e.g. sign-extended
+# immediates shifted/multiplied in bit tricks). Debug assertions would turn
+# those into panics; release already disables them.
+overflow-checks = false
+
+# Dependencies are compiled once and dominate hot code (tree-sitter, serde,
+# sha2, indexmap): optimize them even in dev.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+opt-level = 3
+# Max-runtime build: fat LTO + single codegen unit (slow to build, fastest to run).
+# Revert to lto = "thin", codegen-units = 4 for fast iteration builds.
+lto = "fat"
+codegen-units = 1
+# panic = unwind (default): the pipeline folds per-method panics into
+# PipelineError (C# per-method exception parity) — abort would kill exports.
+strip = true
+debug = false
+overflow-checks = false
+
+[profile.release.package."*"]
+opt-level = 3
+codegen-units = 1
+strip = true
+debug = false
+overflow-checks = false
+
+# Iteration profile: release codegen without fat LTO, so incremental rebuilds
+# stay fast while timings stay close to the shipped binary.
+[profile.measure]
+inherits = "release"
+opt-level = 2
+lto = false
+codegen-units = 256
+debug = 0
+strip = false
+incremental = true
+
+[profile.measure.package."*"]
+opt-level = 2
+codegen-units = 256
+debug = false
+strip = false
+overflow-checks = false

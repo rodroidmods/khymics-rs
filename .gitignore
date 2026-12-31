@@ -1,0 +1,13 @@
+/target
+/oracle
+/libs
+/Khymics
+/Khymics-new
+*.xapk
+*.apk
+*.aab
+ARM32_PLAN.md
+OPTIMIZATION_CHANGES_*.md
+OPTIMIZATION_SESSION_*.md
+REGRESSION_LOG.md
+/tools

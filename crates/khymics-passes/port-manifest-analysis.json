@@ -1,0 +1,52 @@
+{
+  "layer": "Analysis",
+  "cs_source": "Khymics/Khymics.Decompiler/Analysis",
+  "rust_crate": "khymics-passes",
+  "rust_path": "crates/khymics-passes/src/analysis",
+  "date": "2026-12-12",
+  "gate": "cargo check --workspace green (2026-12-12 close-out); cargo test -p khymics-passes previously 7 passed but test linking is currently blocked on this Windows box by missing capstone.lib (LNK1181; frontend FFI lib absent — environment issue, not code)",
+  "ported": [
+    { "cs": "PointerExtent.cs", "rust": "pointer_extent.rs", "notes": "record struct -> struct + may_return()" },
+    { "cs": "FloatConversionDirection.cs", "rust": "float_conversion_direction.rs", "notes": "internal static; attributes ImmutableDictionary<string,string>? -> Option<&IndexMap<Arc<str>,Arc<str>>>" },
+    { "cs": "ControlFlowGraph.cs", "rust": "control_flow_graph.rs", "notes": "ImmutableArray -> Arc<[T]>, ImmutableDictionary -> IndexMap, ImmutableHashSet -> IndexSet" },
+    { "cs": "PostDominanceAnalysis.cs", "rust": "post_dominance_analysis.rs", "notes": "internal; generic RPO/Idom concretized to PostNode, explicit-stack semantics preserved" },
+    { "cs": "DominanceAnalysis.cs", "rust": "dominance_analysis.rs", "notes": "DominanceInfo + DominanceAnalysis.Compute" },
+    { "cs": "MemorySsaModels.cs", "rust": "memory_ssa_models.rs", "notes": "CallMemoryEffect.Pure/Unknown -> pure()/unknown()" },
+    { "cs": "SsaLivenessAnalysis.cs", "rust": "ssa_liveness_analysis.rs", "notes": "LiveSet bitset preserved; IReadOnlySet verbs -> contains/count/iter/is_subset_of/is_superset_of/overlaps/set_equals/is_proper_*" },
+    { "cs": "MemoryEffectClassifier.cs", "rust": "memory_effect_classifier.rs", "notes": "callEffects Func -> Option<&dyn Fn>" },
+    { "cs": "MemorySsaRenamer.cs", "rust": "memory_ssa_renamer.rs", "notes": "internal class; MSSA001 diagnostic verbatim (warn(&self) in core DiagnosticBag)" },
+    { "cs": "RegisterOperandModifier.cs", "rust": "register_operand_modifier.rs", "notes": "internal; TryParse bool+out -> Option<Modifier>; nested Kind -> RegisterOperandModifierKind, Modifier -> RegisterOperandModifierValue" },
+    { "cs": "InvariantVerifier.cs", "rust": "invariant_verifier.rs", "notes": "Verify(SsaPassContext) overload deferred until SsaPassContext (SsaPassInfrastructure) ported" },
+    { "cs": "CfgAndMemoryVerifier.cs", "rust": "cfg_and_memory_verifier.rs", "notes": "partial class -> second impl block on InvariantVerifier; overloads named verify_machine/verify_memory" },
+    { "cs": "SsaBuilder.cs (PlacePhis only)", "rust": "ssa_builder.rs", "notes": "Build/CollectDefinitionBlocks deferred: need StackSlotAnalysis (Mem2RegResult), SsaConstructionPlanner, SsaRenamer, SsaAnalysisModels, Arm64LiftContext" }
+  ],
+  "batch4_5": [
+    { "cs": "StackSlotAnalysis.cs (models + Mem2RegPromoter + Analyze + Dump* diagnose)", "rust": "stack_slot_analysis.rs", "gate": "store_then_load_same_slot_is_promotable test passes" },
+    { "cs": "StackSlotInference.cs (partial StackSlotAnalyzer helpers)", "rust": "stack_slot_inference.rs", "notes": "DecompilerCancellation ambient check omitted (explicit-token port per §5.3; wire when pipeline supplies token)" },
+    { "cs": "StackSlotAnalysis.Indexed.cs (IndexedStackExtents + CheckIndexedExtents + IndexValueSets)", "rust": "stack_slot_analysis_indexed.rs" },
+    { "cs": "StackReloadAnalysis.cs", "rust": "stack_reload_analysis.rs", "notes": "ReferenceEqualityComparer identity -> raw operation pointer key (operations live in Arc<[SsaOperation]> blocks)" },
+    { "cs": "SsaAnalysisModels.cs", "rust": "ssa_analysis_models.rs" },
+    { "cs": "MemorySsaBuilder.cs", "rust": "memory_ssa_builder.rs", "gate": "build_classifies_stack_store_and_load test passes" }
+  ],
+  "batches_6_plus_closeout": [
+    { "cs": "SsaPassInfrastructure.cs, ConstantAndCopyPasses.cs, ConstantFoldingHelpers.cs, AlgebraicSimplificationPass.cs, OptimisticPhiConstantPass.cs, CopyPropagationPass.cs, CseAndDeadCodePasses.cs, EdgeZeroPhiInputPass.cs, TypeConstraintPropagationPass.cs, MetadataTypeConstraints.cs, PieceAndTypePasses.cs", "rust": "ssa_pass_infrastructure.rs, copy_propagation.rs, constant_folding.rs (incl. helpers), algebraic_simplification.rs, optimistic_phi_constant.rs, cse_and_dead_code_passes.rs, edge_zero_phi_input.rs, type_constraint_propagation.rs, metadata_type_constraints.rs, piece_and_type_passes.rs", "notes": "SsaPassContext snapshot rewrite semantics preserved; InvariantVerifier.Verify(SsaPassContext) overload added. STRUCTURE_RETURN_INPUT_INDEX=16 and caller-saved list inlined with NOTE(port) due to capstone.lib link absence; restore frontend refs when the lib exists." },
+    { "cs": "SsaConstructionPlanner.cs, SsaRenamer.cs, SsaRenameTraversal.cs, SsaRenameOutput.cs, SsaBuilder.cs (Build/CollectDefinitionBlocks)", "rust": "ssa_construction_planner.rs, ssa_renamer.rs, ssa_rename_traversal.rs, ssa_rename_output.rs, ssa_builder.rs", "gate": "end-to-end store/load promotion smoke test passed (7 tests at that milestone)" },
+    { "cs": "StackReloadForwarding.cs", "rust": "stack_reload_forwarding.rs", "notes": "needs live method operation references (pointer identity), not clones" },
+    { "cs": "BytePartitionedMemorySsa.cs", "rust": "byte_partitioned_memory_ssa.rs", "gate": "7 tests passing at that milestone" },
+    { "cs": "HelperMemoryEffectProvider.cs", "rust": "helper_memory_effect_provider.rs", "notes": "Semantics support infra (RuntimeOperations bindings, SemanticResolvers, IRuntimeStructureFacts, FullySharedGenericAbi, IncomingStackArgumentFolding statics) ported ahead of the Semantics wave because Analysis/Origins depend on it" },
+    { "cs": "Origins/LinearForm.cs, Origins/SsaDominance.cs, Origins/CallSlots.cs, Origins/CallResultRoles.cs, Origins/OriginAnalysis.cs, Origins/FrameContents.cs, Origins/OriginTypes.cs, Origins/OriginTypes.InterfaceDispatch.cs, Origins/MethodOriginState.cs, Origins/StaticJoinPlanner.cs, Origins/OriginScope.cs, Origins/OriginTrace.cs", "rust": "origins/{linear_form,ssa_dominance,call_slots,call_result_roles,origin_analysis,frame_contents,origin_types,origin_types_interface_dispatch,method_origin_state,static_join_planner,origin_scope,origin_trace}.rs", "notes": "OriginFacts Arc-shared SsaMethod (clone_for_frame preserves pointer identity); OriginTypes Shared-Arc design (Arc<OriginTypesShared> + Weak set in OriginTypes::new) so FrameContents callbacks can capture it; OriginScope thread_local for AsyncLocal; OriginTrace thread_local stores, lookup-as-IRuntimeStructureFacts downcast -> None NOTE(port)" },
+    { "cs": "Specialization/RuntimeClassImage.cs", "rust": "specialization/runtime_class_image.rs", "notes": "RuntimeStructureModel.Normalize is pub(crate) in frontend; mirrored locally (strip '_', lowercase)" },
+    { "cs": "Specialization/FrameCellPromotion.cs", "rust": "specialization/frame_cell_promotion.rs", "notes": "FrameContents keys operations by pointer; writer/reader clones matched back to originals by value identity (address+source+opcode+operands, operation_match_key), originals queried for reaching/readers" },
+    { "cs": "Specialization/RuntimeSpecializer.cs (incl. KnownFlags, KnownBitsAnalysis)", "rust": "specialization/runtime_specializer.rs", "notes": "InstructionSubstitution has no PartialEq in frontend; proposals-conflict equality is a manual fieldwise substitutions_equal. SpecializationModel Func fields -> Arc<dyn Fn>. TryInt64 float-integral handling lives in origin_scope helper until SemanticConstants ports in the Semantics wave." }
+  ],
+  "deferred": [
+    { "cs": "Frontend Profiles gaps used by Origins: UnityVersionComparer, RuntimeStructureModel, Il2CppRuntimeLayout (Il2CppRuntimeLayout, MethodInfoInvokeLayout, DelegateInvokeLayout, InterfaceDispatchLayout)", "reason": "DONE in khymics-frontend (cargo check -p khymics-frontend green); listed here for traceability" },
+    { "cs": "Full reference export re-run + byte-diff gate", "reason": "reference export was killed mid-Assembly-CSharp; must be re-run before final byte-identical gate (HANDOFF §11). Oracle paths are Linux (/workspaces/.oracle-cache/...) and do not exist on this Windows box." }
+  ],
+  "risks": [
+    "LiveSet helper methods use IndexSet materialisation where C# used HashSet conversion only for counting in proper-subset/set-equals; results identical, allocation differs.",
+    "RegisterOperandModifier.TryNumber: C# int.TryParse HexNumber vs Rust i32::from_str_radix; values > i32::MAX in hex fail in both, sign handling of '-0x..' may differ in pathological operand-text.",
+    "MemorySsaRenamer stores an owned DominanceInfo (which clones the graph) alongside the graph argument, mirroring the C# ctor signature; only internal duplication.",
+    "SsaBuilder::place_phis keys are Arc<str> (core variable representation) where C# used string; MemorySsaBuilder must adapt namedDefinitions keys accordingly (region.as_str())."
+  ]
+}

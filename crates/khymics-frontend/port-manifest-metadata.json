@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "cs": [
+        "Khymics.Decompiler/Metadata/AdaptiveMetadataCodec.cs",
+        "Khymics.Decompiler/Metadata/AdaptiveMetadataCodec.Detection.cs",
+        "Khymics.Decompiler/Metadata/AdaptiveMetadataCodec.Parameters.cs",
+        "Khymics.Decompiler/Metadata/AdaptiveMetadataCodec.GenericContainers.cs"
+      ],
+      "rs": "crates/khymics-frontend/src/metadata/adaptive_metadata_codec.rs",
+      "lines": 2129,
+      "skipped": [],
+      "risks": [
+        "CustomAttributeCatalog is only partially ported: InlineArrayCatalog decodes just [InlineArrayAttribute]'s first constructor argument from attributeDataRange/attributeData for v29-v105. It has no Il2CppTypeGraph, so enum-underlying-type resolution uses the byval->def System primitive-name fallback (the same fallback the C# uses when the graph is null).",
+        "populate_fact_db cannot return an error (trait signature returns ()). On malformed metadata the C# PopulateFactDb would throw; the Rust port skips the fact that failed to build and leaves already-inserted facts in place.",
+        "The exact path uses `expect(\"exact members present\")` inside the method/field loops; it is only reachable when use_exact_members is true, which implies members is Some, so it is an internal invariant rather than malformed-input handling."
+      ]
+    },
+    {
+      "cs": "Khymics.Decompiler/Metadata/MetadataMemberReader.cs",
+      "rs": "crates/khymics-frontend/src/metadata/metadata_member_reader.rs",
+      "lines": 1088,
+      "skipped": [],
+      "risks": [
+        "The result cache is keyed by `metadata as *const GlobalMetadata as usize` (the same pattern as il2cpp_type_bitfield.rs). The C# ConditionalWeakTable does not suffer pointer reuse; if a GlobalMetadata is dropped and a new one is allocated at the same address, the stale model could be returned. Acceptable for a single-metadata-per-process CLI run.",
+        "MetadataMemberModel is cloned out of the cache on every try_read call because the required API returns an owned Option<MetadataMemberModel>; the C# returns the same immutable instance. The codec calls try_read at most twice per metadata.",
+        "ReadFailure::Exception messages for internal bounds checks use zh-CN text rather than the .NET runtime exception text; they only appear in the `reason` string, which the codec discards (TryRead out _).",
+        "Sizes() uses `as i32` wrapping on accumulated record sizes to mirror C# unchecked int arithmetic; real metadata never approaches the overflow boundary."
+      ]
+    }
+  ]
+}

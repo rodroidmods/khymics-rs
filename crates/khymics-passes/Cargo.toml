@@ -1,0 +1,15 @@
+[package]
+name = "khymics-passes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+khymics-core.workspace = true
+khymics-frontend.workspace = true
+indexmap.workspace = true
+rustc-hash.workspace = true
+smallvec.workspace = true
+fixedbitset.workspace = true
+bumpalo.workspace = true
+cranelift-entity.workspace = true

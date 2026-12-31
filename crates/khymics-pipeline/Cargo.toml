@@ -1,0 +1,18 @@
+[package]
+name = "khymics-pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+khymics-core.workspace = true
+khymics-frontend.workspace = true
+khymics-passes.workspace = true
+khymics-cst.workspace = true
+khymics-emit.workspace = true
+indexmap.workspace = true
+rustc-hash.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tree-sitter.workspace = true
+tree-sitter-c-sharp.workspace = true
